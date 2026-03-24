@@ -24,7 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'color = color_node.color:main'
+            'color = color_node.color:main',
+            "color_publisher= color_node.color_pub_node:main",
         ],
     },
 )

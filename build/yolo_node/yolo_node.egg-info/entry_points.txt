@@ -1,0 +1,3 @@
+[console_scripts]
+yolo_pub_node = yolo_node.yolo_pub_node:main
+
