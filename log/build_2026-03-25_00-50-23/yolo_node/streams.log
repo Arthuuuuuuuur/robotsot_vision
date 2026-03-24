@@ -1,0 +1,39 @@
+[0.407s] Invoking command in '/home/arthur/vision_node/src/yolo_node': PYTHONPATH=/home/arthur/vision_node/build/yolo_node/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/yolo_node build --build-base /home/arthur/vision_node/build/yolo_node/build install --record /home/arthur/vision_node/build/yolo_node/install.log --single-version-externally-managed install_data
+[0.521s] running egg_info
+[0.522s] creating ../../build/yolo_node/yolo_node.egg-info
+[0.522s] writing ../../build/yolo_node/yolo_node.egg-info/PKG-INFO
+[0.522s] writing dependency_links to ../../build/yolo_node/yolo_node.egg-info/dependency_links.txt
+[0.522s] writing entry points to ../../build/yolo_node/yolo_node.egg-info/entry_points.txt
+[0.522s] writing requirements to ../../build/yolo_node/yolo_node.egg-info/requires.txt
+[0.522s] writing top-level names to ../../build/yolo_node/yolo_node.egg-info/top_level.txt
+[0.522s] writing manifest file '../../build/yolo_node/yolo_node.egg-info/SOURCES.txt'
+[0.523s] reading manifest file '../../build/yolo_node/yolo_node.egg-info/SOURCES.txt'
+[0.523s] writing manifest file '../../build/yolo_node/yolo_node.egg-info/SOURCES.txt'
+[0.523s] running build
+[0.524s] running build_py
+[0.524s] creating /home/arthur/vision_node/build/yolo_node/build
+[0.524s] creating /home/arthur/vision_node/build/yolo_node/build/lib
+[0.524s] creating /home/arthur/vision_node/build/yolo_node/build/lib/yolo_node
+[0.524s] copying yolo_node/__init__.py -> /home/arthur/vision_node/build/yolo_node/build/lib/yolo_node
+[0.524s] copying yolo_node/yolo_pub_node.py -> /home/arthur/vision_node/build/yolo_node/build/lib/yolo_node
+[0.524s] running install
+[0.524s] running install_lib
+[0.524s] creating /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node
+[0.524s] copying /home/arthur/vision_node/build/yolo_node/build/lib/yolo_node/__init__.py -> /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node
+[0.524s] copying /home/arthur/vision_node/build/yolo_node/build/lib/yolo_node/yolo_pub_node.py -> /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node
+[0.525s] byte-compiling /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node/__init__.py to __init__.cpython-310.pyc
+[0.525s] byte-compiling /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node/yolo_pub_node.py to yolo_pub_node.cpython-310.pyc
+[0.525s] running install_data
+[0.525s] creating /home/arthur/vision_node/install/yolo_node/share/ament_index
+[0.525s] creating /home/arthur/vision_node/install/yolo_node/share/ament_index/resource_index
+[0.525s] creating /home/arthur/vision_node/install/yolo_node/share/ament_index/resource_index/packages
+[0.525s] copying resource/yolo_node -> /home/arthur/vision_node/install/yolo_node/share/ament_index/resource_index/packages
+[0.525s] copying package.xml -> /home/arthur/vision_node/install/yolo_node/share/yolo_node
+[0.525s] creating /home/arthur/vision_node/install/yolo_node/share/yolo_node/weights
+[0.525s] copying weights/best.pt -> /home/arthur/vision_node/install/yolo_node/share/yolo_node/weights
+[0.544s] running install_egg_info
+[0.546s] Copying ../../build/yolo_node/yolo_node.egg-info to /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node-0.0.0-py3.10.egg-info
+[0.546s] running install_scripts
+[0.556s] Installing yolo_pub_node script to /home/arthur/vision_node/install/yolo_node/lib/yolo_node
+[0.557s] writing list of installed files to '/home/arthur/vision_node/build/yolo_node/install.log'
+[0.569s] Invoked command in '/home/arthur/vision_node/src/yolo_node' returned '0': PYTHONPATH=/home/arthur/vision_node/build/yolo_node/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/yolo_node build --build-base /home/arthur/vision_node/build/yolo_node/build install --record /home/arthur/vision_node/build/yolo_node/install.log --single-version-externally-managed install_data
