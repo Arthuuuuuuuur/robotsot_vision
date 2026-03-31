@@ -1,0 +1,3 @@
+[console_scripts]
+tf_node = transfrom_node.tf_node:main
+

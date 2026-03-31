@@ -1,0 +1,22 @@
+[0.443s] Invoking command in '/home/arthur/vision_node/src/color_node': PYTHONPATH=/home/arthur/vision_node/build/color_node/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/color_node/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/color_node build --build-base /home/arthur/vision_node/build/color_node/build install --record /home/arthur/vision_node/build/color_node/install.log --single-version-externally-managed install_data
+[0.564s] running egg_info
+[0.565s] writing ../../build/color_node/color_node.egg-info/PKG-INFO
+[0.565s] writing dependency_links to ../../build/color_node/color_node.egg-info/dependency_links.txt
+[0.565s] writing entry points to ../../build/color_node/color_node.egg-info/entry_points.txt
+[0.565s] writing requirements to ../../build/color_node/color_node.egg-info/requires.txt
+[0.565s] writing top-level names to ../../build/color_node/color_node.egg-info/top_level.txt
+[0.566s] reading manifest file '../../build/color_node/color_node.egg-info/SOURCES.txt'
+[0.567s] writing manifest file '../../build/color_node/color_node.egg-info/SOURCES.txt'
+[0.567s] running build
+[0.567s] running build_py
+[0.567s] running install
+[0.567s] running install_lib
+[0.567s] running install_data
+[0.567s] running install_egg_info
+[0.568s] removing '/home/arthur/vision_node/install/color_node/lib/python3.10/site-packages/color_node-0.0.0-py3.10.egg-info' (and everything under it)
+[0.569s] Copying ../../build/color_node/color_node.egg-info to /home/arthur/vision_node/install/color_node/lib/python3.10/site-packages/color_node-0.0.0-py3.10.egg-info
+[0.569s] running install_scripts
+[0.580s] Installing color script to /home/arthur/vision_node/install/color_node/lib/color_node
+[0.580s] Installing color_publisher script to /home/arthur/vision_node/install/color_node/lib/color_node
+[0.580s] writing list of installed files to '/home/arthur/vision_node/build/color_node/install.log'
+[0.595s] Invoked command in '/home/arthur/vision_node/src/color_node' returned '0': PYTHONPATH=/home/arthur/vision_node/build/color_node/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/color_node/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/color_node build --build-base /home/arthur/vision_node/build/color_node/build install --record /home/arthur/vision_node/build/color_node/install.log --single-version-externally-managed install_data

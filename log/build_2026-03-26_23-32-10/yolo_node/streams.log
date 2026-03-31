@@ -1,0 +1,21 @@
+[0.419s] Invoking command in '/home/arthur/vision_node/src/yolo_node': PYTHONPATH=/home/arthur/vision_node/build/yolo_node/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/yolo_node build --build-base /home/arthur/vision_node/build/yolo_node/build install --record /home/arthur/vision_node/build/yolo_node/install.log --single-version-externally-managed install_data
+[0.536s] running egg_info
+[0.537s] writing ../../build/yolo_node/yolo_node.egg-info/PKG-INFO
+[0.537s] writing dependency_links to ../../build/yolo_node/yolo_node.egg-info/dependency_links.txt
+[0.537s] writing entry points to ../../build/yolo_node/yolo_node.egg-info/entry_points.txt
+[0.537s] writing requirements to ../../build/yolo_node/yolo_node.egg-info/requires.txt
+[0.537s] writing top-level names to ../../build/yolo_node/yolo_node.egg-info/top_level.txt
+[0.538s] reading manifest file '../../build/yolo_node/yolo_node.egg-info/SOURCES.txt'
+[0.539s] writing manifest file '../../build/yolo_node/yolo_node.egg-info/SOURCES.txt'
+[0.539s] running build
+[0.539s] running build_py
+[0.539s] running install
+[0.539s] running install_lib
+[0.540s] running install_data
+[0.540s] running install_egg_info
+[0.540s] removing '/home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node-0.0.0-py3.10.egg-info' (and everything under it)
+[0.541s] Copying ../../build/yolo_node/yolo_node.egg-info to /home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages/yolo_node-0.0.0-py3.10.egg-info
+[0.541s] running install_scripts
+[0.551s] Installing yolo_pub_node script to /home/arthur/vision_node/install/yolo_node/lib/yolo_node
+[0.551s] writing list of installed files to '/home/arthur/vision_node/build/yolo_node/install.log'
+[0.565s] Invoked command in '/home/arthur/vision_node/src/yolo_node' returned '0': PYTHONPATH=/home/arthur/vision_node/build/yolo_node/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/yolo_node/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/yolo_node build --build-base /home/arthur/vision_node/build/yolo_node/build install --record /home/arthur/vision_node/build/yolo_node/install.log --single-version-externally-managed install_data

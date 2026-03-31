@@ -2,69 +2,118 @@ import rclpy
 from rclpy.node import Node
 import cv2
 import numpy as np
-import os  # 新增
-from ament_index_python.packages import get_package_share_directory  # 新增
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
-from std_msgs.msg import Int32MultiArray
+from std_msgs.msg import Float32MultiArray, Int32MultiArray
+from message_filters import ApproximateTimeSynchronizer, Subscriber
 from ultralytics import YOLO
+from rclpy.qos import qos_profile_sensor_data
 
 class YoloDetector(Node):
     def __init__(self):
         super().__init__('yolo_detector')
-        
-        # --- 路徑設定開始 ---
-        # 取得 yolo_node 套件在安裝後的路徑
+
+        # 相機內參 (對應 1920x1080)
+        self.fx = 1314.8191
+        self.fy = 1312.7450
+        self.cx = 978.7547
+        self.cy = 556.5297
+
+        # YOLO 模型載入
         package_share_directory = get_package_share_directory('yolo_node')
-        # 指向我們在 setup.py 設定搬運過去的 weights 資料夾
         model_path = os.path.join(package_share_directory, 'weights', 'best.pt')
-        
-        self.get_logger().info(f'正在載入模型路徑: {model_path}')
-        # 載入 YOLO 模型
-        try:
-            self.model = YOLO(model_path)
-        except Exception as e:
-            self.get_logger().error(f'模型載入失敗，請檢查檔案是否存在: {e}')
-        # --- 路徑設定結束 ---
+        self.model = YOLO(model_path)
 
-        self.id_publisher_ = self.create_publisher(Int32MultiArray, 'yolo_topic', 10)
-        self.image_publisher_ = self.create_publisher(Image, 'yolo_image_topic', 10)
+        self.bridge = CvBridge()
 
-        # 接收來自相機節點的影像
-        self.subscription = self.create_subscription(
-            Image, 
-            'camera_node', 
-            self.image_callback, 
-            10
+        # 設定 Subscriber (使用 QoS 以確保 1080p 穩定傳輸)
+        self.rgb_sub = Subscriber(
+            self, Image, '/camera/camera/color/image_raw', 
+            qos_profile=qos_profile_sensor_data
         )
-        
-        self.bridge = CvBridge() 
-        self.get_logger().info('YOLO Detector Node 已啟動')
+        self.depth_sub = Subscriber(
+            self, Image, '/camera/camera/aligned_depth_to_color/image_raw',
+            qos_profile=qos_profile_sensor_data
+        )
 
-    def image_callback(self, msg):
-        # 將 ROS Image 轉換為 OpenCV 格式
-        cv_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+        # 時間同步器 (1080p 處理較慢，slop 建議維持 0.1)
+        self.sync = ApproximateTimeSynchronizer(
+            [self.rgb_sub, self.depth_sub],
+            queue_size=10,
+            slop=0.1,
+        )
+        self.sync.registerCallback(self.sync_callback)
 
-        # 影像增強（你原本的設定）
-        cv_img = cv2.convertScaleAbs(cv_img, alpha=1.2, beta=10)  
+        # Publishers
+        self.publisher_3d   = self.create_publisher(Float32MultiArray, 'object_3d_topic', 10)
+        self.publisher_obj  = self.create_publisher(Int32MultiArray,   'yolo_objects',    10)
 
-        # 執行推論
-        results = self.model(cv_img, conf=0.5) 
+        self.get_logger().info('YoloDetector started at 1080p (Unit: CM)')
 
-        box = results[0].boxes
-        detected_objects = Int32MultiArray()
-        
-        # 提取類別 ID
-        if box is not None and len(box) > 0:
-            detected_objects.data = box.cls.cpu().numpy().astype(int).tolist()
-        
-        # 發布偵測結果（類別 ID 陣列）
-        self.id_publisher_.publish(detected_objects)
+    def sync_callback(self, rgb_msg: Image, depth_msg: Image):
+        # 1. 影像轉換
+        frame       = self.bridge.imgmsg_to_cv2(rgb_msg,   'bgr8')
+        depth_image = self.bridge.imgmsg_to_cv2(depth_msg, desired_encoding='passthrough')
 
-        # 繪製偵測結果並發布影像
-        annotated_frame = results[0].plot()
-        ros_image = self.bridge.cv2_to_imgmsg(annotated_frame, encoding="bgr8")
-        self.image_publisher_.publish(ros_image)
+        # 2. YOLO 推論 (1080p 建議仍維持 imgsz=640 內部縮放以確保 FPS，或改 1080)
+        results = self.model(frame, conf=0.5, verbose=False, imgsz=640)
+        boxes   = results[0].boxes
+        annotated = results[0].plot()
+
+        valid_obj_ids = []
+        output_data   = []
+
+        if boxes is not None and len(boxes) > 0:
+            xywh    = boxes.xywh.cpu().numpy()
+            cls_ids = boxes.cls.cpu().numpy().astype(int)
+
+            for i in range(len(cls_ids)):
+                u, v, w, h = xywh[i]
+                u, v = int(u), int(v)
+                obj_id = int(cls_ids[i])
+
+                # 取得 ROI 深度範圍
+                x1 = max(int(u - w // 2), 0)
+                x2 = min(int(u + w // 2), depth_image.shape[1])
+                y1 = max(int(v - h // 2), 0)
+                y2 = min(int(v + h // 2), depth_image.shape[0])
+
+                cx_roi, cy_roi = (x1 + x2) // 2, (y1 + y2) // 2
+                margin_x, margin_y = max(1, (x2 - x1) // 4), max(1, (y2 - y1) // 4)
+
+                depth_roi = depth_image[
+                    cy_roi - margin_y : cy_roi + margin_y,
+                    cx_roi - margin_x : cx_roi + margin_x,
+                ]
+                depth_valid = depth_roi[depth_roi > 0]
+
+                if len(depth_valid) == 0:
+                    continue
+
+                # --- 單位換算：mm 轉 cm ---
+                Z = float(np.median(depth_valid)) / 10.0  # 深度 (cm)
+                X = (u - self.cx) * Z / self.fx           # 水平 (cm)
+                Y = (v - self.cy) * Z / self.fy           # 垂直 (cm)
+
+                valid_obj_ids.append(obj_id)
+                output_data.extend([X, Y, Z])
+
+                # 標註畫面
+                label = f'ID:{obj_id} X:{X:.1f} Y:{Y:.1f} Z:{Z:.1f}cm'
+                cv2.putText(annotated, label, (u, v - 15),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+
+        # 3. 發布結果
+        self.publisher_obj.publish(Int32MultiArray(data=[len(valid_obj_ids)] + valid_obj_ids))
+        self.publisher_3d.publish(Float32MultiArray(data=output_data))
+
+        # 4. 顯示 Debug 視窗 (1080p 畫面很大，建議縮放顯示)
+        display_frame = cv2.resize(annotated, (960, 540))
+        cv2.imshow("YOLO Detection (1080p to 540p View)", display_frame)
+        cv2.waitKey(1)
 
 def main(args=None):
     rclpy.init(args=args)
@@ -72,8 +121,9 @@ def main(args=None):
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
-        node.get_logger().info("收到停止指令，關閉中...")
+        pass
     finally:
+        cv2.destroyAllWindows()
         node.destroy_node()
         rclpy.shutdown()
 
