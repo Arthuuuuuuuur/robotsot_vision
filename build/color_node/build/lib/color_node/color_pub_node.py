@@ -15,7 +15,7 @@ class ColorDetector(Node):
         
         self.subscription = self.create_subscription(
             Image, 
-            'camera_node', 
+            '/camera/camera/color/image_raw', 
             self.image_callback, 
             10
         )
@@ -23,13 +23,12 @@ class ColorDetector(Node):
         self.bridge = CvBridge() # 用於 ROS2 影像與 OpenCV 格式轉換
 
         # HSV 
-        # 綠色
-        self.green_lower = np.array([35, 52, 72], np.uint8) 
-        self.green_upper = np.array([102, 255, 255], np.uint8)
+        self.green_lower = np.array([40, 100, 100], np.uint8) 
+        self.green_upper = np.array([90, 255, 255], np.uint8)
         
         # 藍色
-        self.blue_lower = np.array([94, 80, 2], np.uint8)
-        self.blue_upper = np.array([120, 255, 255], np.uint8)
+        self.blue_lower = np.array([100, 150, 80], np.uint8) 
+        self.blue_upper = np.array([124, 255, 255], np.uint8)
 
         # 黃色
         self.yellow_lower = np.array([15, 100, 100], np.uint8)
@@ -38,50 +37,45 @@ class ColorDetector(Node):
         self.get_logger().info('Color Detector Node 已啟動')
 
     def image_callback(self, msg):
-        # 1. 將 ROS2 影像轉成 OpenCV 
         frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
-        
-        # 2. 將 BGR轉為HSV
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         
-    
         color_map = {
             "green": (self.green_lower, self.green_upper),
             "blue": (self.blue_lower, self.blue_upper),
             "yellow": (self.yellow_lower, self.yellow_upper)
         }
         
-        detected_objects = []  # 用來存儲偵測到的 (顏色名稱, x 座標)
-
+        detected_objects = []
 
         for color_name, (lower, upper) in color_map.items():
-            # 建立遮罩：符合範圍的變白色，其餘黑色
             mask = cv2.inRange(hsv, lower, upper)
-            # 膨脹處理：填補白色區塊的小洞
-            mask = cv2.dilate(mask, np.ones((5, 5), "uint8"))
             
-            # 尋找輪廓
+            # --- 強化過濾開始 ---
+            kernel = np.ones((5, 5), np.uint8)
+            # 1. 開運算：先侵蝕後膨脹，可以消除細長電線與毛邊
+            mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+            # 2. 膨脹：強化剩下的方塊特徵
+            mask = cv2.dilate(mask, kernel, iterations=1)
+            
             contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             
             for cnt in contours:
-                if cv2.contourArea(cnt) > 1000:
+                area = cv2.contourArea(cnt)
+                if area > 3500: # 稍微提高面積門檻，過濾滑鼠局部
                     x, y, w, h = cv2.boundingRect(cnt)
-                    # 在原圖畫上綠色框框與顏色標籤
-                    cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
-                    cv2.putText(frame, color_name, (x, y - 10), 
-                                cv2.FONT_HERSHEY_SIMPLEX, 0.9, (36, 255, 12), 2)
                     
-                    # 儲存顏色與 x 座標，之後用來排序
-                    detected_objects.append((color_name, x))
-
-        # 4. 按 x 座標由小到大排序（實現由左至右辨識）
-        detected_objects.sort(key=lambda x: x[1])
-        detector_list = [obj[0] for obj in detected_objects]
-
-        # 5. 如果有偵測到物體，則發布字串訊息
-        if detector_list:
+                    # 3. 長寬比檢查：FIRA 方塊是長方形，長寬比通常在 0.5 ~ 2.0 之間
+                    # 黑色滑鼠或雜訊通常形狀不規則
+                    aspect_ratio = float(w) / h
+                    if 0.4 < aspect_ratio < 2.5: 
+                        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+                        cv2.putText(frame, color_name, (x, y - 10), 
+                                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (36, 255, 12), 2)
+                        detected_objects.append((color_name, x))
+        if detected_objects:
             res_msg = String()
-            res_msg.data = ', '.join(detector_list)
+            res_msg.data = ', '.join([obj[0] for obj in detected_objects])
             self.publisher_.publish(res_msg)
             self.get_logger().info('發布辨識結果: "%s"' % res_msg.data)
 
