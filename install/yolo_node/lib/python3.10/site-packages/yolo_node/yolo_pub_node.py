@@ -43,7 +43,7 @@ class YoloDetector(Node):
         self.sync = ApproximateTimeSynchronizer(
             [self.rgb_sub, self.depth_sub],
             queue_size=10,
-            slop=0.1,
+            slop=3.0,
         )
         self.sync.registerCallback(self.sync_callback)
 
@@ -59,7 +59,7 @@ class YoloDetector(Node):
         depth_image = self.bridge.imgmsg_to_cv2(depth_msg, desired_encoding='passthrough')
 
         # 2. YOLO 推論 (1080p 建議仍維持 imgsz=640 內部縮放以確保 FPS，或改 1080)
-        results = self.model(frame, conf=0.5, verbose=False, imgsz=640)
+        results = self.model(frame, conf=0.4, verbose=False, imgsz=640)
         boxes   = results[0].boxes
         annotated = results[0].plot()
 
@@ -74,6 +74,10 @@ class YoloDetector(Node):
                 u, v, w, h = xywh[i]
                 u, v = int(u), int(v)
                 obj_id = int(cls_ids[i])
+
+                if obj_id not in [0, 5, 8, 17]:
+                 continue
+
 
                 # 取得 ROI 深度範圍
                 x1 = max(int(u - w // 2), 0)
@@ -94,9 +98,9 @@ class YoloDetector(Node):
                     continue
 
                 # --- 單位換算：mm 轉 cm ---
-                Z = float(np.median(depth_valid)) / 10.0  # 深度 (cm)
-                X = (u - self.cx) * Z / self.fx           # 水平 (cm)
-                Y = (v - self.cy) * Z / self.fy           # 垂直 (cm)
+                Z = float(np.median(depth_valid)) / 1000.0  # 深度 (m)
+                X = (u - self.cx) * Z / self.fx           # 水平 (m)
+                Y = (v - self.cy) * Z / self.fy           # 垂直 (m)
 
                 valid_obj_ids.append(obj_id)
                 output_data.extend([X, Y, Z])

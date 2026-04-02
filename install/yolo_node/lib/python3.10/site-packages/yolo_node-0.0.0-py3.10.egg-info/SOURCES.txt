@@ -14,4 +14,6 @@ test/test_flake8.py
 test/test_pep257.py
 weights/best.pt
 yolo_node/__init__.py
+yolo_node/test_pub.py
 yolo_node/yolo_pub_node.py
+yolo_node/yolo_puber_node.py
