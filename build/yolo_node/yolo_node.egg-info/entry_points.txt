@@ -1,3 +1,5 @@
 [console_scripts]
+test_pub = yolo_node.test_pub:main
 yolo_pub_node = yolo_node.yolo_pub_node:main
+yolo_puber_node = yolo_node.yolo_puber_node:main
 

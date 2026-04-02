@@ -1,0 +1,19 @@
+[0.580s] Invoking command in '/home/arthur/vision_node/src/transfrom_node/transfrom': PYTHONPATH=/home/arthur/vision_node/build/transfrom/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/transfrom/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/transfrom build --build-base /home/arthur/vision_node/build/transfrom/build install --record /home/arthur/vision_node/build/transfrom/install.log --single-version-externally-managed install_data
+[0.700s] running egg_info
+[0.700s] writing ../../../build/transfrom/transfrom.egg-info/PKG-INFO
+[0.700s] writing dependency_links to ../../../build/transfrom/transfrom.egg-info/dependency_links.txt
+[0.700s] writing entry points to ../../../build/transfrom/transfrom.egg-info/entry_points.txt
+[0.700s] writing requirements to ../../../build/transfrom/transfrom.egg-info/requires.txt
+[0.700s] writing top-level names to ../../../build/transfrom/transfrom.egg-info/top_level.txt
+[0.701s] reading manifest file '../../../build/transfrom/transfrom.egg-info/SOURCES.txt'
+[0.701s] writing manifest file '../../../build/transfrom/transfrom.egg-info/SOURCES.txt'
+[0.701s] running build
+[0.701s] running install
+[0.701s] running install_data
+[0.702s] running install_egg_info
+[0.703s] removing '/home/arthur/vision_node/install/transfrom/lib/python3.10/site-packages/transfrom-0.0.0-py3.10.egg-info' (and everything under it)
+[0.703s] Copying ../../../build/transfrom/transfrom.egg-info to /home/arthur/vision_node/install/transfrom/lib/python3.10/site-packages/transfrom-0.0.0-py3.10.egg-info
+[0.704s] running install_scripts
+[0.715s] Installing tf_node script to /home/arthur/vision_node/install/transfrom/lib/transfrom
+[0.715s] writing list of installed files to '/home/arthur/vision_node/build/transfrom/install.log'
+[0.730s] Invoked command in '/home/arthur/vision_node/src/transfrom_node/transfrom' returned '0': PYTHONPATH=/home/arthur/vision_node/build/transfrom/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/arthur/vision_node/install/transfrom/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/transfrom build --build-base /home/arthur/vision_node/build/transfrom/build install --record /home/arthur/vision_node/build/transfrom/install.log --single-version-externally-managed install_data
